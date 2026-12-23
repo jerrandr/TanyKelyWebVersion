@@ -1,3 +1,19 @@
+.persistence-notice {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  margin-inline: auto;
+  padding: 0.75rem 1rem;
+  border: 1px solid #9d3d31;
+  border-radius: 0 0 0.75rem 0.75rem;
+  color: #702a22;
+  background: #fff2ed;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
 .setup-page,
 .results-page {
   width: min(100%, 68rem);

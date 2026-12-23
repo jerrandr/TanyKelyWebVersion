@@ -38,4 +38,16 @@ describe('App', () => {
     ).toBeTruthy()
     expect(screen.getByText('Joueur actif')).toBeTruthy()
   })
+
+  it('annonce les problèmes de sauvegarde de façon accessible', () => {
+    useGameStore.setState({
+      persistenceError: 'La sauvegarde locale est illisible.',
+    })
+
+    render(<App />)
+
+    expect(screen.getByRole('alert').textContent).toContain(
+      'La sauvegarde locale est illisible.',
+    )
+  })
 })

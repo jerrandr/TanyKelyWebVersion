@@ -8,6 +8,11 @@ import type {
   PlayerInput,
 } from '../engine'
 import type { PawnShape } from '../data/pawns'
+import {
+  clearGameSave,
+  loadGameSave,
+  saveGameSave,
+} from '../storage/gameSave'
 
 export type PlayerSetup = PlayerInput & {
   pawn: PawnShape
@@ -18,64 +23,88 @@ type GameStore = {
   pawns: Record<string, PawnShape>
   latestEvents: GameEvent[]
   error: GameError | null
+  persistenceError: string | null
   startGame: (players: readonly PlayerSetup[]) => void
   dispatch: (action: GameAction) => void
   resetGame: () => void
 }
 
-export const useGameStore = create<GameStore>((set, get) => ({
-  game: null,
-  pawns: {},
-  latestEvents: [],
-  error: null,
-  startGame: (players) => {
-    const seed = Math.floor(Math.random() * 0x1_0000_0000)
-    const result = createGame(
-      players.map(({ id, name }) => ({ id, name })),
-      seed,
-    )
+export function createGameStore() {
+  const restored = loadGameSave()
 
-    if (!result.ok) {
-      set({ error: result.error })
-      return
-    }
+  return create<GameStore>((set, get) => ({
+    game: restored.save?.game ?? null,
+    pawns: restored.save?.pawns ?? {},
+    latestEvents: [],
+    error: null,
+    persistenceError: restored.error,
+    startGame: (players) => {
+      const seed = Math.floor(Math.random() * 0x1_0000_0000)
+      const result = createGame(
+        players.map(({ id, name }) => ({ id, name })),
+        seed,
+      )
 
-    const pawns: Record<string, PawnShape> = {}
-    for (const player of players) {
-      pawns[player.id] = player.pawn
-    }
+      if (!result.ok) {
+        set({ error: result.error })
+        return
+      }
 
-    set({
-      game: result.value,
-      pawns,
-      latestEvents: [],
-      error: null,
-    })
-  },
-  dispatch: (action) => {
-    const { game } = get()
-    if (!game) {
+      const pawns: Record<string, PawnShape> = {}
+      for (const player of players) {
+        pawns[player.id] = player.pawn
+      }
+
       set({
-        error: {
-          code: 'game-not-started',
-          message: 'Aucune partie n’est en cours.',
-        },
+        game: result.value,
+        pawns,
+        latestEvents: [],
+        error: null,
+        persistenceError: saveGameSave({
+          version: 1,
+          game: result.value,
+          pawns,
+        }),
       })
-      return
-    }
+    },
+    dispatch: (action) => {
+      const { game, pawns } = get()
+      if (!game) {
+        set({
+          error: {
+            code: 'game-not-started',
+            message: 'Aucune partie n’est en cours.',
+          },
+        })
+        return
+      }
 
-    const result = applyAction(game, action)
-    if (!result.ok) {
-      set({ error: result.error })
-      return
-    }
+      const result = applyAction(game, action)
+      if (!result.ok) {
+        set({ error: result.error })
+        return
+      }
 
-    set({
-      game: result.state,
-      latestEvents: result.events,
-      error: null,
-    })
-  },
-  resetGame: () =>
-    set({ game: null, pawns: {}, latestEvents: [], error: null }),
-}))
+      set({
+        game: result.state,
+        latestEvents: result.events,
+        error: null,
+        persistenceError: saveGameSave({
+          version: 1,
+          game: result.state,
+          pawns,
+        }),
+      })
+    },
+    resetGame: () =>
+      set({
+        game: null,
+        pawns: {},
+        latestEvents: [],
+        error: null,
+        persistenceError: clearGameSave(),
+      }),
+  }))
+}
+
+export const useGameStore = createGameStore()

@@ -6,16 +6,24 @@ import { useGameStore } from './store/gameStore'
 
 function App() {
   const game = useGameStore((state) => state.game)
+  const persistenceError = useGameStore((state) => state.persistenceError)
 
-  if (!game) {
-    return <SetupScreen />
-  }
-
-  if (game.phase.type === 'finished') {
-    return <ResultsScreen game={game} />
-  }
-
-  return <GameScreen />
+  return (
+    <>
+      {persistenceError && (
+        <div className="persistence-notice" role="alert">
+          {persistenceError}
+        </div>
+      )}
+      {!game ? (
+        <SetupScreen />
+      ) : game.phase.type === 'finished' ? (
+        <ResultsScreen game={game} />
+      ) : (
+        <GameScreen />
+      )}
+    </>
+  )
 }
 
 export default App
