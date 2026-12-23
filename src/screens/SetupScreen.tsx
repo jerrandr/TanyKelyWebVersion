@@ -22,8 +22,8 @@ export function SetupScreen() {
   const startGame = useGameStore((state) => state.startGame)
   const error = useGameStore((state) => state.error)
   const [players, setPlayers] = useState<PlayerSetup[]>([
-    { id: 'player-1', name: 'Joueur 1', pawn: 'circle' },
-    { id: 'player-2', name: 'Joueur 2', pawn: 'triangle' },
+    { id: 'player-1', name: 'Joueur 1', pawn: 'zebu' },
+    { id: 'player-2', name: 'Joueur 2', pawn: 'lemur' },
   ])
 
   function updatePlayer(

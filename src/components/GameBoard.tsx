@@ -142,7 +142,7 @@ export function GameBoard({ game, pawns, selected }: GameBoardProps) {
               {occupants.length > 0 && (
                 <span className="tk-space__pawns">
                   {occupants.map((player) => (
-                    <Pawn key={player.id} shape={pawns[player.id] ?? 'circle'} small />
+                    <Pawn key={player.id} shape={pawns[player.id] ?? 'zebu'} small />
                   ))}
                 </span>
               )}

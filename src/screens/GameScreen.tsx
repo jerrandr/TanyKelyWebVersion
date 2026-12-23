@@ -435,7 +435,7 @@ export function GameScreen() {
                 className={`tk-player${active ? ' tk-player--active' : ''}${player.isBankrupt ? ' tk-player--out' : ''}`}
                 key={player.id}
               >
-                <PawnTile shape={pawns[player.id] ?? 'circle'} />
+                <PawnTile shape={pawns[player.id] ?? 'zebu'} />
                 <div className="tk-player__info">
                   <span>{player.name}</span>
                   <strong>{formatMoney(player.balance)}</strong>

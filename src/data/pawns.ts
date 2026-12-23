@@ -1,8 +1,8 @@
 export const PAWN_OPTIONS = [
-  { shape: 'circle', name: 'Cercle corail' },
-  { shape: 'triangle', name: 'Triangle bleu' },
-  { shape: 'diamond', name: 'Losange doré' },
-  { shape: 'leaf', name: 'Feuille verte' },
+  { shape: 'zebu', name: 'Zébu' },
+  { shape: 'lemur', name: 'Lémurien' },
+  { shape: 'hat', name: 'Chapeau traditionnel' },
+  { shape: 'baobab', name: 'Baobab' },
 ] as const
 
 export type PawnShape = (typeof PAWN_OPTIONS)[number]['shape']

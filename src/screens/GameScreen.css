@@ -13,12 +13,6 @@
 .tk-player__info { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; font-weight: 700; white-space: nowrap; overflow: hidden; }
 .tk-player__info span { color: #234535; font-size: 13px; }
 .tk-player__info strong { color: #3d3a30; font-size: 18px; }
-.tk-tile { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 10px; background: #eed9cb; }
-.tk-tile--triangle { background: #dee9e9; }
-.tk-tile > span:not(.pawn) { position: absolute; }
-.tk-tile img { position: absolute; display: block; }
-.tk-tile--circle img { width: 103.34%; height: 103.34%; }
-.tk-tile--triangle img { width: 105.04%; height: 105.05%; }
 .tk-pill { padding: 6px 9px; border-radius: 30px; background: #eae5d2; color: #635a49; font-size: 11px; font-weight: 700; white-space: nowrap; }
 .tk-player .tk-pill { background: #dce6cf; color: #234535; font-size: 10px; }
 
@@ -50,9 +44,6 @@
 .tk-space--corner .tk-space__name { top: 50px; }
 .tk-k-event-corner .tk-space__marker { top: 73px; }
 .tk-space__owner { position: absolute; left: 68px; top: 68px; width: 6px; height: 6px; border-radius: 4px; background: #995239; }
-.tk-space__pawns { position: absolute; left: 7px; top: 67px; display: flex; gap: 2px; }
-.tk-space__pawns .pawn--small { width: 10px; height: 10px; }
-.tk-space__pawns .pawn--circle { background: #b96f50; border: .65px solid #703a2c; }
 .tk-space__ring { position: absolute; left: 1px; top: 1px; width: 79px; height: 79px; border: 2px solid #8c6840; border-radius: 2px; pointer-events: none; }
 .tk-space__ring--buy { border-color: #315b45; }
 
@@ -110,3 +101,7 @@
 .tk-game .tk-offer { font-size: 24px; }
 .tk-game .die { box-shadow: none; }
 .tk-game .game-actions__property strong { font-family: Inter, system-ui, sans-serif; font-weight: 700; }
+.tk-tile { display: grid; flex: none; }
+.tk-tile .pawn { width: 44px; height: 44px; }
+.tk-space__pawns { position: absolute; left: 1px; top: 60px; width: 79px; display: flex; justify-content: center; }
+.tk-space__pawns .pawn--small { width: 20px; height: 20px; }

@@ -1,0 +1,285 @@
+diff --git a/src/App.css b/src/App.css
+index 9ba4a5a..2022d4f 100644
+--- a/src/App.css
++++ b/src/App.css
+@@ -123,12 +123,6 @@
+   font: inherit;
+ }
+ 
+-.pawn-select-wrap {
+-  display: flex;
+-  align-items: center;
+-  gap: 0.55rem;
+-}
+-
+ .pawn-select-wrap select {
+   flex: 1;
+ }
+@@ -261,44 +255,6 @@
+   white-space: nowrap;
+ }
+ 
+-.pawn {
+-  display: inline-block;
+-  width: 1rem;
+-  height: 1rem;
+-  flex: 0 0 auto;
+-  border: 1px solid rgb(25 35 25 / 30%);
+-  background: var(--pawn-color, #cc7155);
+-}
+-
+-.pawn--small {
+-  width: clamp(0.34rem, 1.8vw, 0.58rem);
+-  height: clamp(0.34rem, 1.8vw, 0.58rem);
+-  border-width: 0.5px;
+-}
+-
+-.pawn--circle {
+-  --pawn-color: #ca654d;
+-  border-radius: 50%;
+-}
+-
+-.pawn--triangle {
+-  --pawn-color: #4d8298;
+-  border-radius: 0.1rem;
+-  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+-}
+-
+-.pawn--diamond {
+-  --pawn-color: #d2a537;
+-  border-radius: 0.1rem;
+-  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+-}
+-
+-.pawn--leaf {
+-  --pawn-color: #56836a;
+-  border-radius: 0 75% 0 75%;
+-  transform: rotate(-45deg);
+-}
+-
+ .panel {
+   padding: 1rem;
+ }
+@@ -668,3 +624,6 @@
+ @media (max-width: 420px) {
+ 
+ }
++
++.pawn { display: inline-block; flex: none; width: 2rem; height: 2rem; }
++.pawn--small { width: 1rem; height: 1rem; }
+diff --git a/src/components/GameBoard.tsx b/src/components/GameBoard.tsx
+index 96b2205..987603a 100644
+--- a/src/components/GameBoard.tsx
++++ b/src/components/GameBoard.tsx
+@@ -142,7 +142,7 @@ export function GameBoard({ game, pawns, selected }: GameBoardProps) {
+               {occupants.length > 0 && (
+                 <span className="tk-space__pawns">
+                   {occupants.map((player) => (
+-                    <Pawn key={player.id} shape={pawns[player.id] ?? 'circle'} small />
++                    <Pawn key={player.id} shape={pawns[player.id] ?? 'zebu'} small />
+                   ))}
+                 </span>
+               )}
+diff --git a/src/components/Pawn.tsx b/src/components/Pawn.tsx
+index 5c8a3fd..a3de317 100644
+--- a/src/components/Pawn.tsx
++++ b/src/components/Pawn.tsx
+@@ -1,3 +1,4 @@
++import type { ReactNode } from 'react'
+ import type { PawnShape } from '../data/pawns'
+ 
+ type PawnProps = {
+@@ -5,11 +6,68 @@ type PawnProps = {
+   small?: boolean
+ }
+ 
++const PAWNS: Record<PawnShape, { color: string; art: ReactNode }> = {
++  zebu: {
++    color: '#b5573d',
++    art: (
++      <>
++        <path d="M12 14C3 13 3 7 6 3c0 5 4 6 9 7zM28 14c9-1 9-7 6-11 0 5-4 6-9 7z" fill="#d9b06c" />
++        <path d="M11 17 3 17l7 6zM29 17h8l-7 6z" fill="#7a4a30" />
++        <path d="M11 13q9-6 18 0l-3 17q-6 8-12 0z" fill="#8a5637" />
++        <ellipse cx="20" cy="29" rx="7" ry="5.5" fill="#e8c9a5" />
++        <path d="M15 19h3M22 19h3M17 29h1M22 29h1" stroke="#2d2018" strokeWidth="2.6" strokeLinecap="round" />
++      </>
++    ),
++  },
++  lemur: {
++    color: '#3f7488',
++    art: (
++      <>
++        <path d="M9 17 7 4l10 7zM31 17l2-13-10 7z" fill="#c4c1ba" />
++        <ellipse cx="20" cy="22" rx="13" ry="13" fill="#c4c1ba" />
++        <path d="M20 9q4 5 1 12h-2q-3-7 1-12z" fill="#77787a" />
++        <ellipse cx="14" cy="21" rx="5" ry="4" fill="#26282a" transform="rotate(30 14 21)" />
++        <ellipse cx="26" cy="21" rx="5" ry="4" fill="#26282a" transform="rotate(-30 26 21)" />
++        <circle cx="14.5" cy="21" r="2.2" fill="#f0a92e" />
++        <circle cx="25.5" cy="21" r="2.2" fill="#f0a92e" />
++        <path d="M16 29q4-3 8 0l-4 5z" fill="#26282a" />
++      </>
++    ),
++  },
++  hat: {
++    color: '#3d6b4f',
++    art: (
++      <>
++        <ellipse cx="20" cy="27" rx="18" ry="7" fill="#e3bd6b" />
++        <path d="M11 27V16q9-9 18 0v11q-9 4-18 0z" fill="#f0d28c" />
++        <path d="M11 21q9 4 18 0v5q-9 4-18 0z" fill="#a8432f" />
++        <path d="M13 24l3 2 4-2 4 2 3-2" fill="none" stroke="#fff3d6" strokeWidth="1.4" />
++        <path d="M14 15q6-4 12 0M5 27q15 8 30 0" fill="none" stroke="#b98f42" />
++      </>
++    ),
++  },
++  baobab: {
++    color: '#c39233',
++    art: (
++      <>
++        <path d="M14 36q3-10 2-21h8q-1 11 2 21z" fill="#8a5637" />
++        <path d="M18 17 9 11M22 17l9-6M20 16V8" stroke="#8a5637" strokeWidth="2.5" />
++        <g fill="#315b45">
++          <ellipse cx="9" cy="10" rx="7" ry="4" />
++          <ellipse cx="20" cy="7" rx="8" ry="4.5" />
++          <ellipse cx="31" cy="10" rx="7" ry="4" />
++        </g>
++      </>
++    ),
++  },
++}
++
+ export function Pawn({ shape, small = false }: PawnProps) {
++  const { color, art } = PAWNS[shape]
+   return (
+-    <span
+-      aria-hidden="true"
+-      className={`pawn pawn--${shape}${small ? ' pawn--small' : ''}`}
+-    />
++    <svg aria-hidden="true" className={`pawn${small ? ' pawn--small' : ''}`} viewBox="-6 -6 52 52">
++      <circle cx="20" cy="20" r="24.5" fill="#fffaf0" stroke={color} strokeWidth="3" />
++      {art}
++    </svg>
+   )
+ }
+diff --git a/src/components/PawnTile.tsx b/src/components/PawnTile.tsx
+index 3080363..c2e5004 100644
+--- a/src/components/PawnTile.tsx
++++ b/src/components/PawnTile.tsx
+@@ -1,21 +1,10 @@
+-import { asset } from '../data/figmaArt'
+ import type { PawnShape } from '../data/pawns'
+ import { Pawn } from './Pawn'
+ 
+ export function PawnTile({ shape }: { shape: PawnShape }) {
+   return (
+-    <span className={`tk-tile tk-tile--${shape}`} aria-hidden="true">
+-      {shape === 'circle' ? (
+-        <span style={{ inset: '15.91%' }}>
+-          <img alt="" src={asset('0a7d0f386ce850ca.svg')} style={{ inset: '-1.67%' }} />
+-        </span>
+-      ) : shape === 'triangle' ? (
+-        <span style={{ inset: '13.64% 11.36% 18.18%' }}>
+-          <img alt="" src={asset('13af68b10b1441f7.svg')} style={{ inset: '-3.38% -2.52% -1.67%' }} />
+-        </span>
+-      ) : (
+-        <Pawn shape={shape} />
+-      )}
++    <span className="tk-tile">
++      <Pawn shape={shape} />
+     </span>
+   )
+ }
+diff --git a/src/data/pawns.ts b/src/data/pawns.ts
+index f1eba57..de71c5b 100644
+--- a/src/data/pawns.ts
++++ b/src/data/pawns.ts
+@@ -1,8 +1,8 @@
+ export const PAWN_OPTIONS = [
+-  { shape: 'circle', name: 'Cercle corail' },
+-  { shape: 'triangle', name: 'Triangle bleu' },
+-  { shape: 'diamond', name: 'Losange doré' },
+-  { shape: 'leaf', name: 'Feuille verte' },
++  { shape: 'zebu', name: 'Zébu' },
++  { shape: 'lemur', name: 'Lémurien' },
++  { shape: 'hat', name: 'Chapeau traditionnel' },
++  { shape: 'baobab', name: 'Baobab' },
+ ] as const
+ 
+ export type PawnShape = (typeof PAWN_OPTIONS)[number]['shape']
+diff --git a/src/screens/GameScreen.css b/src/screens/GameScreen.css
+index e7895dd..1a03ab9 100644
+--- a/src/screens/GameScreen.css
++++ b/src/screens/GameScreen.css
+@@ -13,12 +13,6 @@
+ .tk-player__info { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; font-weight: 700; white-space: nowrap; overflow: hidden; }
+ .tk-player__info span { color: #234535; font-size: 13px; }
+ .tk-player__info strong { color: #3d3a30; font-size: 18px; }
+-.tk-tile { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 10px; background: #eed9cb; }
+-.tk-tile--triangle { background: #dee9e9; }
+-.tk-tile > span:not(.pawn) { position: absolute; }
+-.tk-tile img { position: absolute; display: block; }
+-.tk-tile--circle img { width: 103.34%; height: 103.34%; }
+-.tk-tile--triangle img { width: 105.04%; height: 105.05%; }
+ .tk-pill { padding: 6px 9px; border-radius: 30px; background: #eae5d2; color: #635a49; font-size: 11px; font-weight: 700; white-space: nowrap; }
+ .tk-player .tk-pill { background: #dce6cf; color: #234535; font-size: 10px; }
+ 
+@@ -50,9 +44,6 @@
+ .tk-space--corner .tk-space__name { top: 50px; }
+ .tk-k-event-corner .tk-space__marker { top: 73px; }
+ .tk-space__owner { position: absolute; left: 68px; top: 68px; width: 6px; height: 6px; border-radius: 4px; background: #995239; }
+-.tk-space__pawns { position: absolute; left: 7px; top: 67px; display: flex; gap: 2px; }
+-.tk-space__pawns .pawn--small { width: 10px; height: 10px; }
+-.tk-space__pawns .pawn--circle { background: #b96f50; border: .65px solid #703a2c; }
+ .tk-space__ring { position: absolute; left: 1px; top: 1px; width: 79px; height: 79px; border: 2px solid #8c6840; border-radius: 2px; pointer-events: none; }
+ .tk-space__ring--buy { border-color: #315b45; }
+ 
+@@ -110,3 +101,7 @@
+ .tk-game .tk-offer { font-size: 24px; }
+ .tk-game .die { box-shadow: none; }
+ .tk-game .game-actions__property strong { font-family: Inter, system-ui, sans-serif; font-weight: 700; }
++.tk-tile { display: grid; flex: none; }
++.tk-tile .pawn { width: 44px; height: 44px; }
++.tk-space__pawns { position: absolute; left: 1px; top: 60px; width: 79px; display: flex; justify-content: center; }
++.tk-space__pawns .pawn--small { width: 20px; height: 20px; }
+diff --git a/src/screens/GameScreen.tsx b/src/screens/GameScreen.tsx
+index 6f663f4..b8c469e 100644
+--- a/src/screens/GameScreen.tsx
++++ b/src/screens/GameScreen.tsx
+@@ -435,7 +435,7 @@ export function GameScreen() {
+                 className={`tk-player${active ? ' tk-player--active' : ''}${player.isBankrupt ? ' tk-player--out' : ''}`}
+                 key={player.id}
+               >
+-                <PawnTile shape={pawns[player.id] ?? 'circle'} />
++                <PawnTile shape={pawns[player.id] ?? 'zebu'} />
+                 <div className="tk-player__info">
+                   <span>{player.name}</span>
+                   <strong>{formatMoney(player.balance)}</strong>
+diff --git a/src/screens/ResultsScreen.tsx b/src/screens/ResultsScreen.tsx
+index 58084c7..decb0e3 100644
+--- a/src/screens/ResultsScreen.tsx
++++ b/src/screens/ResultsScreen.tsx
+@@ -57,7 +57,7 @@ export function ResultsScreen({ game }: ResultsScreenProps) {
+             return (
+               <li key={player.id}>
+                 <Pawn
+-                  shape={pawns[player.id] ?? 'circle'}
++                  shape={pawns[player.id] ?? 'zebu'}
+                 />
+                 <span>{player.name}</span>
+                 <strong>
+diff --git a/src/screens/SetupScreen.tsx b/src/screens/SetupScreen.tsx
+index 3a70d9b..29c2bd8 100644
+--- a/src/screens/SetupScreen.tsx
++++ b/src/screens/SetupScreen.tsx
+@@ -22,8 +22,8 @@ export function SetupScreen() {
+   const startGame = useGameStore((state) => state.startGame)
+   const error = useGameStore((state) => state.error)
+   const [players, setPlayers] = useState<PlayerSetup[]>([
+-    { id: 'player-1', name: 'Joueur 1', pawn: 'circle' },
+-    { id: 'player-2', name: 'Joueur 2', pawn: 'triangle' },
++    { id: 'player-1', name: 'Joueur 1', pawn: 'zebu' },
++    { id: 'player-2', name: 'Joueur 2', pawn: 'lemur' },
+   ])
+ 
+   function updatePlayer(

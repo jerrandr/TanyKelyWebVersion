@@ -57,7 +57,7 @@ export function ResultsScreen({ game }: ResultsScreenProps) {
             return (
               <li key={player.id}>
                 <Pawn
-                  shape={pawns[player.id] ?? 'circle'}
+                  shape={pawns[player.id] ?? 'zebu'}
                 />
                 <span>{player.name}</span>
                 <strong>
