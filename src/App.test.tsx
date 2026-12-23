@@ -36,6 +36,6 @@ describe('App', () => {
     expect(
       screen.getByRole('heading', { name: 'Historique de partie' }),
     ).toBeTruthy()
-    expect(screen.getByText('Actif')).toBeTruthy()
+    expect(screen.getByText('Joueur actif')).toBeTruthy()
   })
 })

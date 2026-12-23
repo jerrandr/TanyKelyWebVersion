@@ -1,6 +1,9 @@
 import { useState } from 'react'
+import './GameScreen.css'
 import { GameBoard } from '../components/GameBoard'
-import { Pawn } from '../components/Pawn'
+import { PawnTile } from '../components/PawnTile'
+import { Art } from '../components/Art'
+import { asset } from '../data/figmaArt'
 import { formatMoney } from '../components/formatMoney'
 import { BOARD } from '../data/board'
 import { PROPERTY_GROUPS, PROPERTY_IDS, PROPERTIES } from '../data/properties'
@@ -169,6 +172,7 @@ function SpaceDetails({
         </span>
       </div>
       <label htmlFor="space-picker">Choisir une case</label>
+      <div className="tk-select">
       <select
         id="space-picker"
         onChange={(event) => onChange(Number(event.currentTarget.value))}
@@ -180,7 +184,12 @@ function SpaceDetails({
           </option>
         ))}
       </select>
+      <img alt="" src={asset('084e9fc36d126e83.svg')} />
+      </div>
       <div className="space-detail-copy">
+        <p className="section-kicker">
+          Catégorie · {space?.kind === 'property' ? 'Propriété' : space?.kind === 'tax' ? 'Taxe' : space?.kind === 'event' || space?.kind === 'event-corner' ? 'Événement' : 'Halte'}
+        </p>
         <h3>{description.title}</h3>
         <ul>
           {description.details.map((detail) => (
@@ -233,11 +242,15 @@ function GameActions({
         <div>
           <p className="section-kicker">À vous de jouer</p>
           <h2 id="action-title">
-            {getActionDescription(phase, currentPlayer.name)}
+            {phase.type === 'purchase-decision' ? `Tour de ${currentPlayer.name}` : getActionDescription(phase, currentPlayer.name)}
           </h2>
         </div>
         <DicePanel game={game} />
       </div>
+
+      {phase.type === 'purchase-decision' && (
+        <h3 className="tk-offer">{getActionDescription(phase, currentPlayer.name)}</h3>
+      )}
 
       {phase.type === 'purchase-decision' && (
         <div className="game-actions__property">
@@ -406,95 +419,62 @@ export function GameScreen() {
   }
 
   const lastEvent = latestEvents[latestEvents.length - 1]
-  const currentPlayer = game.players.find(
-    (player) => player.id === game.currentPlayerId,
-  )
+  const currentPlayer = game.players.find((player) => player.id === game.currentPlayerId)
+  const round = Math.min(game.completedRounds + 1, 20)
 
   return (
-    <main className="game-page">
-      <header className="game-header">
-        <div className="brand-lockup brand-lockup--compact">
-          <span className="brand-mark" aria-hidden="true">
-            TK
-          </span>
-          <div>
-            <p className="section-kicker">Partie locale</p>
-            <h1>TanyKely</h1>
+    <main className="tk-game">
+      <h1 className="tk-sr">TanyKely</h1>
+      <div className="tk-main">
+        <section className="tk-players" aria-label="Joueurs et soldes">
+          {game.players.map((player) => {
+            const active = player.id === game.currentPlayerId && !player.isBankrupt
+            return (
+              <article
+                aria-current={active ? 'true' : undefined}
+                className={`tk-player${active ? ' tk-player--active' : ''}${player.isBankrupt ? ' tk-player--out' : ''}`}
+                key={player.id}
+              >
+                <PawnTile shape={pawns[player.id] ?? 'circle'} />
+                <div className="tk-player__info">
+                  <span>{player.name}</span>
+                  <strong>{formatMoney(player.balance)}</strong>
+                </div>
+                {active && <span className="tk-pill">Joueur actif</span>}
+                {player.isBankrupt && <span className="tk-pill">Faillite</span>}
+              </article>
+            )
+          })}
+        </section>
+
+        <GameBoard game={game} pawns={pawns} selected={selectedSpace} />
+
+        <section className="tk-history panel" aria-labelledby="last-event-title">
+          <div className="tk-history__head">
+            <h2 id="last-event-title">Historique de partie</h2>
+            <span className="tk-pill">Tour {round} / 20</span>
           </div>
+          <div className="tk-history__now" aria-live="polite">
+            <strong>Joueur actif : {currentPlayer?.name ?? 'Aucun joueur'}</strong>
+            <span>
+              {game.phase.type === 'purchase-decision'
+                ? 'Achat en attente'
+                : lastEvent
+                  ? describeEvent(lastEvent, game)
+                  : 'La partie commence. Lancez les dés pour jouer.'}
+            </span>
+          </div>
+        </section>
+      </div>
+
+      <div className="tk-side">
+        <GameActions game={game} dispatch={dispatch} />
+        <SpaceDetails game={game} onChange={setSelectedSpace} spaceIndex={selectedSpace} />
+        <div className="tk-motif" aria-hidden="true">
+          <Art layers={[['20% 1.34% 20% 0.27%', '807ddd729eef9e6b.svg', '-8.25% -0.14%']]} />
         </div>
-        <p className="round-indicator">
-          Tour complet {Math.min(game.completedRounds + 1, 20)} / 20
-        </p>
-      </header>
-
-      <section className="player-status" aria-label="Joueurs et soldes">
-        {game.players.map((player) => (
-          <article
-            aria-current={
-              !player.isBankrupt && player.id === game.currentPlayerId
-                ? 'true'
-                : undefined
-            }
-            className={[
-              'player-card',
-              player.id === game.currentPlayerId ? 'player-card--active' : '',
-              player.isBankrupt ? 'player-card--bankrupt' : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-            key={player.id}
-          >
-            <Pawn shape={pawns[player.id] ?? 'circle'} />
-            <div className="player-card__details">
-              <span className="player-card__name">{player.name}</span>
-              <strong>{formatMoney(player.balance)}</strong>
-            </div>
-            {player.id === game.currentPlayerId && !player.isBankrupt && (
-              <span className="player-card__badge">Actif</span>
-            )}
-            {player.isBankrupt && (
-              <span className="player-card__status">Faillite</span>
-            )}
-          </article>
-        ))}
-      </section>
-
-      <section className="board-section" aria-label="Plateau et pions">
-        <GameBoard game={game} pawns={pawns} />
-      </section>
-
-      <GameActions game={game} dispatch={dispatch} />
-
-      <SpaceDetails
-        game={game}
-        onChange={setSelectedSpace}
-        spaceIndex={selectedSpace}
-      />
-
-      <section className="panel last-event" aria-labelledby="last-event-title">
-        <div className="history-heading">
-          <h2 id="last-event-title">Historique de partie</h2>
-          <span className="round-indicator">
-            Tour {Math.min(game.completedRounds + 1, 20)} / 20
-          </span>
-        </div>
-        <div className="history-entry" aria-live="polite">
-          <strong>
-            Joueur actif : {currentPlayer?.name ?? 'Aucun joueur'}
-          </strong>
-          <span>
-            {lastEvent
-              ? describeEvent(lastEvent, game)
-              : 'La partie commence. Lancez les dés pour jouer.'}
-          </span>
-        </div>
-      </section>
-
-      {error && (
-        <p className="error-message" role="alert">
-          {error.message}
-        </p>
-      )}
+        {error && <p className="error-message" role="alert">{error.message}</p>}
+      </div>
     </main>
   )
 }

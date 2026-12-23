@@ -1,0 +1,112 @@
+/* Écran de jeu : reproduction du nœud Figma 5:4 */
+:root:has(.tk-game) { background: #f4eee0; }
+.tk-game { display: grid; grid-template-columns: minmax(0, 760px) minmax(0, 400px); justify-content: center; align-items: start; gap: 24px; padding: 16px; font-family: Inter, system-ui, sans-serif; line-height: 1.17; }
+.tk-game *, .tk-game *::before, .tk-game *::after { box-sizing: border-box; }
+.tk-game p, .tk-game h2, .tk-game h3 { margin: 0; }
+.tk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.tk-main, .tk-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.tk-side { gap: 16px; }
+.tk-players { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tk-player { display: flex; align-items: center; gap: 11px; min-width: 0; padding: 11px 13px; border: 1px solid #d8c9ac; border-radius: 11px; background: #fbf7eb; }
+.tk-player--active { border-color: #5b775b; background: #f2f1e1; }
+.tk-player--out { opacity: .55; }
+.tk-player__info { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; font-weight: 700; white-space: nowrap; overflow: hidden; }
+.tk-player__info span { color: #234535; font-size: 13px; }
+.tk-player__info strong { color: #3d3a30; font-size: 18px; }
+.tk-tile { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 10px; background: #eed9cb; }
+.tk-tile--triangle { background: #dee9e9; }
+.tk-tile > span:not(.pawn) { position: absolute; }
+.tk-tile img { position: absolute; display: block; }
+.tk-tile--circle img { width: 103.34%; height: 103.34%; }
+.tk-tile--triangle img { width: 105.04%; height: 105.05%; }
+.tk-pill { padding: 6px 9px; border-radius: 30px; background: #eae5d2; color: #635a49; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.tk-player .tk-pill { background: #dce6cf; color: #234535; font-size: 10px; }
+
+.tk-board-frame { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; }
+.tk-board { position: absolute; top: 0; left: 0; width: 760px; height: 760px; transform-origin: 0 0; border: 2px solid #274433; border-radius: 15px; background: #315b45; }
+.tk-board__fillet { position: absolute; left: 1px; top: 1px; width: 754px; height: 754px; border: 1px solid #b99a58; border-radius: 12px; }
+.tk-center { position: absolute; left: 91px; top: 91px; width: 574px; height: 574px; overflow: hidden; background: #ebe1c9; }
+.tk-center__rule { position: absolute; left: 8px; top: 8px; width: 558px; height: 558px; border: 1px solid #c4ac76; border-radius: 2px; }
+.tk-scene { position: absolute; left: 2px; top: 135px; width: 570px; height: 391px; overflow: hidden; }
+.tk-land { position: absolute; left: 0; top: 6.5px; width: 570px; height: 378px; overflow: hidden; }
+.tk-fill { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tk-full { display: block; width: 100%; height: 100%; }
+.tk-blade { position: absolute; display: flex; align-items: center; justify-content: center; container-type: size; }
+.tk-emblem { position: absolute; left: 266px; top: 19px; width: 42px; height: 42px; border-radius: 21px; object-fit: cover; }
+.tk-center > p { position: absolute; left: 0; width: 574px; text-align: center; line-height: 1.06; color: #665738; font-weight: 700; }
+.tk-center > .tk-title { top: 62px; color: #315b45; font: 400 46px/1.06 'Playfair Display', Georgia, serif; }
+.tk-center > .tk-country { top: 115px; font-size: 10px; }
+.tk-center > .tk-local { top: 557px; font-size: 7px; }
+.tk-frieze { position: absolute; left: 39px; top: 543px; width: 496px; height: 8px; }
+
+.tk-space { position: absolute; width: 81px; height: 81px; overflow: hidden; border-radius: 2px; background: var(--bg); text-align: center; }
+.tk-space__bar { position: absolute; inset: 0 0 auto; height: 3px; background: var(--c); opacity: .66; }
+.tk-space__cartouche { position: absolute; left: 23px; top: 10px; width: 35px; height: 30px; border: .75px solid var(--c); border-radius: 7px; opacity: .31; }
+.tk-space__motif { position: absolute; left: 29px; top: 13px; width: 23px; height: 23px; }
+.tk-space__scene { position: absolute; left: 10px; top: 5px; width: 61px; height: 42px; overflow: hidden; }
+.tk-space__name { position: absolute; left: 1px; top: 45px; width: 79px; color: #3d3a30; font-size: 10.1px; font-weight: 600; line-height: 1.06; overflow-wrap: anywhere; }
+.tk-space__marker { position: absolute; left: 0; top: 70px; width: 81px; color: var(--c); font-size: 7px; font-weight: 700; letter-spacing: .09em; line-height: 1.06; }
+.tk-space--corner .tk-space__bar { opacity: .86; }
+.tk-space--corner .tk-space__name { top: 50px; }
+.tk-k-event-corner .tk-space__marker { top: 73px; }
+.tk-space__owner { position: absolute; left: 68px; top: 68px; width: 6px; height: 6px; border-radius: 4px; background: #995239; }
+.tk-space__pawns { position: absolute; left: 7px; top: 67px; display: flex; gap: 2px; }
+.tk-space__pawns .pawn--small { width: 10px; height: 10px; }
+.tk-space__pawns .pawn--circle { background: #b96f50; border: .65px solid #703a2c; }
+.tk-space__ring { position: absolute; left: 1px; top: 1px; width: 79px; height: 79px; border: 2px solid #8c6840; border-radius: 2px; pointer-events: none; }
+.tk-space__ring--buy { border-color: #315b45; }
+
+.tk-game .panel { border: 1px solid #d8c9ac; border-radius: 13px; background: #fbf7eb; box-shadow: none; }
+.tk-history.panel { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
+.tk-history__head, .tk-history__now { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tk-history__head { padding-bottom: 10px; border-bottom: 1px solid #d8c9ac; }
+.tk-game h2, .tk-game h3 { color: #234535; font-family: 'Playfair Display', Georgia, serif; font-weight: 400; line-height: 1.17; }
+.tk-history h2 { font-size: 22px; }
+.tk-history__now strong { color: #234535; font-size: 13px; font-weight: 600; }
+.tk-history__now span { color: #635a49; font-size: 12px; text-align: right; }
+
+.tk-game .game-actions, .tk-game .space-details { display: flex; flex-direction: column; gap: 15px; padding: 19px; }
+.tk-game .space-details { gap: 14px; }
+.tk-game .panel-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin: 0; }
+.tk-game .game-actions .panel-heading { padding-bottom: 15px; border-bottom: 1px solid #d8c9ac; }
+.tk-game .section-kicker { margin: 0 0 5px; color: #874731; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.tk-game .game-actions h2 { font-size: 23px; }
+.tk-game .space-details h2 { font-size: 27px; }
+.tk-game .dice-panel { display: flex; gap: 6px; }
+.tk-game .die { display: grid; place-items: center; width: 38px; height: 38px; border: 1px solid #d4be90; border-radius: 8px; background: #f3e8cb; color: #234535; font-size: 19px; font-weight: 700; }
+/* En phase d'achat, la question occupe toute la largeur, comme sur la maquette */
+.tk-game .game-actions__property { display: flex; justify-content: space-between; align-items: center; color: #635a49; font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.tk-game .game-actions__property strong { color: #234535; font-size: 14px; letter-spacing: 0; text-transform: none; }
+.tk-game .action-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.tk-game .button { min-height: 48px; padding: 0 16px; border-radius: 8px; font-size: 14px; font-weight: 700; }
+.tk-game .button--primary { background: #315b45; color: #fff9e9; }
+.tk-game .button--secondary { border-color: #a9987d; background: #fbf7eb; color: #234535; }
+.tk-game .action-row .button--primary { flex: 1; }
+.tk-game .space-number { margin: 0; padding: 7px 11px; border-radius: 30px; background: #e7e7d4; color: #234535; font-size: 11px; font-weight: 700; }
+.tk-game .space-details label { margin: 0 0 -8px; color: #635a49; font-size: 12px; font-weight: 600; }
+.tk-select { position: relative; }
+.tk-game .tk-select select { appearance: none; width: 100%; min-height: 0; padding: 11px 36px 11px 12px; border: 1px solid #b8ac91; border-radius: 7px; background: #fffbf1; color: #3d3a30; font-size: 14px; font-weight: 600; }
+.tk-select img { position: absolute; right: 12px; top: 50%; width: 12px; height: 10px; translate: 0 -50%; pointer-events: none; }
+.tk-game .space-detail-copy { display: flex; flex-direction: column; gap: 5px; margin: 0; padding: 12px; border-radius: 8px; background: #f4e6d6; }
+.tk-game .space-detail-copy .section-kicker { margin: 0; font-size: 9px; }
+.tk-game .space-detail-copy h3 { margin: 0; font-size: 20px; }
+.tk-game .space-detail-copy ul { margin: 0; padding: 0; list-style: none; color: #3d3a30; font-size: 13px; }
+.tk-motif { position: relative; width: min(372px, 100%); height: 10px; margin-inline: auto; }
+
+@media (max-width: 960px) { .tk-game { grid-template-columns: minmax(0, 760px); } }
+@media (max-width: 480px) { .tk-game { padding: 10px; } .tk-players { grid-template-columns: 1fr; } }
+.tk-g-antananarivo { --c: #895233; --bg: #f8eadb; }
+.tk-g-antsiranana { --c: #386477; --bg: #e5eced; }
+.tk-g-fianarantsoa { --c: #6f5377; --bg: #eee4ec; }
+.tk-g-mahajanga { --c: #80601c; --bg: #f5e9ce; }
+.tk-g-toamasina { --c: #315b45; --bg: #e4eadb; }
+.tk-g-toliara { --c: #8a4a38; --bg: #f1e2db; }
+.tk-k-event { --c: #834f3c; --bg: #f3ded0; }
+.tk-k-tax { --c: #776224; --bg: #f3e6bf; }
+.tk-k-start { --c: #315b45; --bg: #dce3d1; }
+.tk-k-halt { --c: #45604c; --bg: #dee5d5; }
+.tk-k-rest { --c: #45604c; --bg: #dee5d5; }
+.tk-k-event-corner { --c: #8a4a38; --bg: #f2dacb; }
+.tk-game .tk-offer { font-size: 24px; }
+.tk-game .die { box-shadow: none; }
+.tk-game .game-actions__property strong { font-family: Inter, system-ui, sans-serif; font-weight: 700; }
